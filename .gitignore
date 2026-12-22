@@ -22,3 +22,5 @@ local.properties
 # Release signing keystore must never be committed
 *.jks
 *.keystore
+
+SHA256SUMS.txt
