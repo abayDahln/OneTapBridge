@@ -167,23 +167,16 @@ class InputUserService : IInputService.Stub {
     /**
      * Tentukan apakah [code] adalah tombol One-Tap.
      *
-     * Ciri tombol One-Tap: scan code Linux yang TIDAK ter-map ke key Android normal
-     * (bukan volume/power/home/nav/camera, dsb). Karena nomor device & scan code bisa
-     * berbeda antar model TECNO, kita:
-     *   1. Selalu terima code yang ada di TARGET_CODES (dikenal, mis. 605).
-     *   2. Tolak code sistem yang diketahui (SYSTEM_KEY_CODES).
-     *   3. Auto-learn: code EV_KEY pertama yang belum dikenal dianggap tombol One-Tap
-     *      dan ditambahkan ke himpunan.
+     * PENTING: auto-learn membabi buta DIHAPUS. Sebelumnya kode apa pun yang tak
+     * dikenal dianggap tombol, sehingga touchscreen (BTN_TOUCH = 330) ikut tertangkap
+     * dan setiap sentuhan layar salah dikenali sebagai klik. Sekarang:
+     *   - Selalu terima code yang ada di TARGET_CODES (dikenal, mis. 605).
+     *   - Tolak code sistem/touch yang diketahui (SYSTEM_KEY_CODES).
+     *   - Tolak sisanya; bila sebuah model memakai scan code lain, tambahkan ke
+     *     TARGET_CODES (lihat docs/device-compatibility.md).
      */
     private fun isOneTapCode(code: Int): Boolean {
-        if (code in TARGET_CODES) return true
-        if (code in SYSTEM_KEY_CODES) return false
-
-        // Auto-learn: hanya sekali per code.
-        if (learnedCodes.add(code)) {
-            Log.i(TAG, "isOneTapCode: auto-learned One-Tap code=$code (0x${code.toString(16)})")
-        }
-        return true
+        return code in TARGET_CODES
     }
 
     private fun onKeyEvent(value: Int, listener: IGestureListener) {
@@ -283,84 +276,15 @@ class InputUserService : IInputService.Stub {
 
         /**
          * Scan code yang DIKETAHUI sebagai tombol One-Tap. 605 = 0x025d (TECNO
-         * CAMON 40 Pro 5G). Tambahkan kode model lain di sini bila perlu.
+         * CAMON 40 Pro 5G).
+         *
+         * Tombol One-Tap umumnya memakai scan code yang tidak ter-map ke key Android.
+         * Bila model lain memakai scan code berbeda, TAMBAHKAN di sini (lihat
+         * docs/device-compatibility.md untuk cara menemukannya via `getevent -lt`).
+         * Auto-learn sengaja tidak dipakai agar touchscreen (BTN_TOUCH=330) dan
+         * tombol sistem tidak ikut tertangkap.
          */
         private val TARGET_CODES = setOf(605)
-
-        /**
-         * Scan code Linux untuk tombol sistem yang ter-map ke Android. Ini diabaikan
-         * agar volume/power/nav tidak dianggap sebagai tombol One-Tap.
-         * Nilai = KEY_* dari linux/input-event-codes.h yang umum pada perangkat.
-         */
-        private val SYSTEM_KEY_CODES = setOf(
-            1,   // KEY_ESC
-            2, 3, 4, 5, 6, 7, 8, 9, 10, 11, // 1..0
-            14,  // KEY_BACKSPACE
-            15,  // KEY_TAB
-            16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, // Q..ENTER
-            29,  // KEY_LEFTCTRL
-            42,  // KEY_LEFTSHIFT
-            56,  // KEY_LEFTALT
-            57,  // KEY_SPACE
-            58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, // F1..F10
-            71,  // KEY_KP7 (num row)
-            80,  // KEY_KP8
-            81,  // KEY_KP9
-            86,  // KEY_KP0? (varies)
-            87,  // KEY_F11
-            96,  // KEY_KPENTER
-            102, // KEY_HOME
-            103, // KEY_UP
-            104, // KEY_PAGEUP
-            105, // KEY_LEFT
-            106, // KEY_RIGHT
-            107, // KEY_END
-            108, // KEY_DOWN
-            109, // KEY_PAGEDOWN
-            110, // KEY_INSERT
-            111, // KEY_DELETE
-            113, // KEY_MUTE
-            114, // KEY_VOLUMEDOWN
-            115, // KEY_VOLUMEUP
-            116, // KEY_POWER
-            119, // KEY_PAUSE
-            121, // KEY_KPCOMMA
-            122, // KEY_HANGEUL
-            125, // KEY_LEFTMETA
-            126, // KEY_RIGHTMETA
-            127, // KEY_COMPOSE
-            139, // KEY_MENU
-            142, // KEY_SLEEP
-            143, // KEY_WAKEUP
-            158, // KEY_BACK
-            163, // KEY_NEXTSONG
-            164, // KEY_PLAYPAUSE
-            165, // KEY_PREVIOUSSONG
-            166, // KEY_STOPCD
-            167, // KEY_RECORD
-            168, // KEY_REWIND
-            169, // KEY_PHONE
-            172, // KEY_HOMEPAGE
-            173, // KEY_REFRESH
-            174, // KEY_EXIT
-            183, // KEY_F13
-            184, // KEY_F14
-            185, // KEY_F15
-            186, // KEY_F16
-            187, // KEY_F17
-            188, // KEY_F18
-            190, // KEY_F20
-            191, // KEY_F21
-            217, // KEY_SEARCH
-            212, // KEY_CAMERA
-            224, // KEY_BRIGHTNESSDOWN
-            225, // KEY_BRIGHTNESSUP
-            226, // KEY_MEDIA
-            227, // KEY_SWITCHVIDEOMODE
-            240, // KEY_UNKNOWN
-            248, // KEY_MICMUTE
-            278, // KEY_... (vendor)
-        )
 
         @Volatile private var running = false
         @Volatile private var pressStart = 0L
@@ -371,8 +295,6 @@ class InputUserService : IInputService.Stub {
         private val readerThreads = mutableListOf<Thread>()
         private var tapThread: Thread? = null
         @Volatile private var currentListener: IGestureListener? = null
-
-        private val learnedCodes = java.util.Collections.synchronizedSet(mutableSetOf<Int>())
 
         /** Daftar path kandidat: /dev/input/event0 .. eventN yang ada. */
         private fun candidateDevicePaths(): List<String> {

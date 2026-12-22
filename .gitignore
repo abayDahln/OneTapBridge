@@ -10,6 +10,7 @@ local.properties
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
+/.idea/*.xml
 .DS_Store
 /captures
 .externalNativeBuild
@@ -18,3 +19,6 @@ local.properties
 *.apk
 *.aab
 /app/release
+# Release signing keystore must never be committed
+*.jks
+*.keystore

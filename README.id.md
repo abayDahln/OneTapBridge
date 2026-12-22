@@ -1,5 +1,11 @@
 # OneTap Bridge
 
+<div align="center">
+
+<img src="assets/logo/onetap-logo.png" alt="OneTap Bridge logo" width="140" height="140" />
+
+</div>
+
 Membuat tombol fisik **One-Tap** (oranye) pada **TECNO CAMON 40 Pro 5G** dapat diprogram oleh
 aplikasi pihak ketiga — **tanpa root**, tanpa modifikasi firmware, dan tanpa mengubah partisi
 sistem.
@@ -22,6 +28,30 @@ long click), ditampilkan sebagai Toast sekaligus masuk ke daftar Log Gestur di a
 > **Jangan update Shizuku.** Detail di [`docs/id/open-issues.md`](docs/id/open-issues.md).
 
 Terverifikasi pada: TECNO CAMON 40 Pro 5G (CM7), MediaTek MT6878, Android 16 (SDK 36), Shizuku 13.5.4.
+
+## Latar Belakang
+
+TECNO CAMON 40 Pro 5G punya tombol fisik **One-Tap** di sisi kanannya. Aplikasi pengaturan bawaan
+TECNO memungkinkan kamu menetapkan aksi Single Press / Long Press untuknya:
+
+<div align="center">
+
+<img src="assets/images/one-tap_button_setting.jpeg" alt="Layar pengaturan One-Tap Button TECNO" width="300" />
+
+<sub>Pengaturan One-Tap Button bawaan TECNO (Single Press / Long Press).</sub>
+
+</div>
+
+Tombol itulah yang proyek ini buat dapat diprogram dari aplikasi pihak ketiga.
+
+## Unduh
+
+APK siap pakai dilampirkan di halaman
+[Releases](https://github.com/abayDahln/OneTapBridge/releases). Setiap release berisi:
+- `app-release.apk` — aplikasi yang bisa dipasang.
+- `SHA256SUMS.txt` — checksum untuk verifikasi.
+
+Atau build sendiri dari sumber (lihat di bawah).
 
 ## Cara Kerja
 
@@ -87,12 +117,14 @@ Bahasa Inggris (utama):
 - [`docs/architecture.md`](docs/architecture.md) — arsitektur teknis
 - [`docs/open-issues.md`](docs/open-issues.md) — masalah terbuka & workaround
 - [`docs/device-compatibility.md`](docs/device-compatibility.md) — panduan verifikasi per model
+- [`docs/releasing.md`](docs/releasing.md) — build, CI, signing & GitHub Release
 
 Bahasa Indonesia:
 - [`docs/id/research-log.md`](docs/id/research-log.md)
 - [`docs/id/architecture.md`](docs/id/architecture.md)
 - [`docs/id/open-issues.md`](docs/id/open-issues.md)
 - [`docs/id/device-compatibility.md`](docs/id/device-compatibility.md)
+- [`docs/id/releasing.md`](docs/id/releasing.md)
 
 Juga: [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md) — brief proyek asli.
 

@@ -1,8 +1,14 @@
+<div align="center">
+
+<img src="assets/logo/onetap-logo.png" alt="OneTap Bridge logo" width="140" height="140" />
+
 # OneTap Bridge
 
 Make the physical orange **One-Tap button** on the **TECNO CAMON 40 Pro 5G** programmable by
 third-party apps — **without root**, without firmware modification, and without touching system
 partitions.
+
+</div>
 
 The button is not exposed as a normal Android `KeyEvent`. Investigation shows the event only
 exists at the Linux input layer (`/dev/input/event0`, device `gpio-keys`, scan code `605`).
@@ -22,6 +28,30 @@ triple / long click), shown both as a Toast and in an in-app log list.
 > **Do not update Shizuku.** Details in [`docs/open-issues.md`](docs/open-issues.md).
 
 Verified on: TECNO CAMON 40 Pro 5G (CM7), MediaTek MT6878, Android 16 (SDK 36), Shizuku 13.5.4.
+
+## Background
+
+The TECNO CAMON 40 Pro 5G has a dedicated physical **One-Tap button** on its right edge. TECNO's
+own settings app lets you assign a Single Press / Long Press action to it:
+
+<div align="center">
+
+<img src="assets/images/one-tap_button_setting.jpeg" alt="TECNO One-Tap Button settings screen" width="300" />
+
+<sub>TECNO's built-in One-Tap Button settings (Single Press / Long Press).</sub>
+
+</div>
+
+That button is what this project makes programmable from a third-party app.
+
+## Download
+
+Prebuilt APKs are attached to the [Releases](https://github.com/abayDahln/OneTapBridge/releases)
+page. Each release includes:
+- `app-release.apk` — the installable app.
+- `SHA256SUMS.txt` — checksums for verification.
+
+Or build from source (see below).
 
 ## How it works
 
@@ -87,6 +117,7 @@ English (primary):
 - [`docs/architecture.md`](docs/architecture.md) — technical architecture
 - [`docs/open-issues.md`](docs/open-issues.md) — open issues & workarounds
 - [`docs/device-compatibility.md`](docs/device-compatibility.md) — per-model verification guide
+- [`docs/releasing.md`](docs/releasing.md) — build, CI, signing & GitHub Release
 
 Bahasa Indonesia:
 - [`README.id.md`](README.id.md)
@@ -94,6 +125,7 @@ Bahasa Indonesia:
 - [`docs/id/architecture.md`](docs/id/architecture.md)
 - [`docs/id/open-issues.md`](docs/id/open-issues.md)
 - [`docs/id/device-compatibility.md`](docs/id/device-compatibility.md)
+- [`docs/id/releasing.md`](docs/id/releasing.md)
 
 Also: [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md) — the original project brief.
 
