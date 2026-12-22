@@ -1,3 +1,41 @@
 <resources>
-    <string name="app_name">OneTapBridge</string>
+    <string name="app_name">OneTap Bridge</string>
+
+    <!-- Bagian -->
+    <string name="section_shizuku">Status Shizuku</string>
+    <string name="section_hardware">Akses Hardware</string>
+    <string name="section_gesture_log">Log Gestur</string>
+
+    <!-- Tombol -->
+    <string name="action_authorize">Otorisasi Shizuku</string>
+    <string name="action_test">Tes Akses Tombol</string>
+    <string name="action_clear">Hapus</string>
+
+    <!-- Status Shizuku -->
+    <string name="status_checking">Memeriksa Shizuku…</string>
+    <string name="shizuku_not_running">Shizuku tidak berjalan.\nJalankan Shizuku lewat ADB / wireless debugging.</string>
+    <string name="shizuku_unavailable">Shizuku tidak tersedia.</string>
+    <string name="shizuku_need_auth">Shizuku terhubung.\nIzin diperlukan — tekan "Otorisasi Shizuku".</string>
+    <string name="shizuku_connected_fmt">Shizuku terhubung\nUID: %1$d\nBackend: %2$s</string>
+    <string name="shizuku_permission_denied">Izin Shizuku ditolak.</string>
+    <string name="shizuku_disconnected">Shizuku terputus.</string>
+
+    <!-- Status Hardware -->
+    <string name="status_not_tested">Belum dites.\nTekan "Tes Akses Tombol" untuk memulai.</string>
+    <string name="hw_binding">Menghubungkan UserService…</string>
+    <string name="hw_connected">UserService terhubung.\nMenunggu tombol One-Tap ditekan…</string>
+    <string name="hw_disconnected">UserService terputus.</string>
+    <string name="hw_bind_failed">Gagal bind: %1$s\n%2$s</string>
+    <string name="hw_test_error">Error tes: %1$s</string>
+
+    <!-- Log Gestur -->
+    <string name="log_empty">Belum ada gestur terdeteksi.</string>
+    <string name="footer_hint">Tekan tombol One-Tap: sekali, dua kali, tiga kali, atau tahan.</string>
+
+    <!-- Nama gestur -->
+    <string name="gesture_single">Single Click</string>
+    <string name="gesture_double">Double Click</string>
+    <string name="gesture_triple">Triple Click</string>
+    <string name="gesture_long">Long Click</string>
+    <string name="gesture_unknown">Gestur tak dikenal</string>
 </resources>

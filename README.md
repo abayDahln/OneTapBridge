@@ -61,10 +61,14 @@ app/src/main/
 ├── aidl/com/example/onetapbridge/
 │   ├── IInputService.aidl        # kontrak IPC utama
 │   └── IGestureListener.aidl     # callback UserService → aplikasi
-└── java/com/example/onetapbridge/
-    ├── MainActivity.kt           # UI, Shizuku, ServiceConnection, Toast
-    ├── InputUserService.kt       # pembaca event + deteksi gestur (proses shell)
-    └── OneTapAccessibilityService.kt  # legacy (tidak dipakai untuk tombol ini)
+├── java/com/example/onetapbridge/
+│   ├── MainActivity.kt           # UI Material 3, Shizuku, ServiceConnection
+│   ├── GestureLogAdapter.kt      # adapter daftar Log Gestur
+│   ├── InputUserService.kt       # pembaca event + deteksi gestur (proses shell)
+│   └── OneTapAccessibilityService.kt  # legacy (tidak dipakai untuk tombol ini)
+└── res/layout/
+    ├── activity_main.xml         # UI utama (Material 3 cards)
+    └── item_gesture_log.xml      # baris daftar log
 ```
 
 ## Dokumentasi
@@ -78,7 +82,7 @@ app/src/main/
 
 - Tombol hanya berfungsi saat aplikasi berjalan (belum ada background monitoring).
 - Bergantung pada Shizuku 13.5.4; Shizuku harus dijalankan ulang tiap reboot.
-- Saat ini gestur hanya menampilkan Toast (Action Layer belum diimplementasikan).
+- Saat ini gestur hanya menampilkan Toast + daftar Log Gestur (Action Layer belum diimplementasikan).
 
 ## Lisensi
 

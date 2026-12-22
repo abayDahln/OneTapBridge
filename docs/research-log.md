@@ -214,8 +214,62 @@ from inside that process without root."*
 
 ---
 
-## Pertanyaan Riset yang Masih Terbuka
+## Log 8 — Generalisasi auto-detect device & scan code
 
+- **Objective:** Membuat kode tidak hardcoded ke `/dev/input/event0` + code 605, agar
+  berpotensi jalan di model TECNO lain (CAMON 40/50 series).
+- **Experiment:** `InputUserService` dipindai ulang: memindai **semua** `/dev/input/event*`,
+  membuka tiap device yang bisa dibaca, dan menjalankan satu reader thread per device.
+  Scan code sistem (volume/power/nav) difilter lewat `SYSTEM_KEY_CODES`; scan code tak dikenal
+  di-*auto-learn*. Sysfs (`/sys/class/input/...`) dan `/proc/bus/input/devices` terbukti
+  **tidak dapat diakses** dari UID 2000 (SELinux), jadi deteksi nama device via sysfs tidak dipakai.
+- **Observed output:**
+  ```text
+  I/OneTapUserService: startListening: started 7 reader thread(s) for [event0..event6]
+  I/OneTapBridge: Openable devices: 7
+  I/OneTapUserService: readLoop[/dev/input/event0]: EV_KEY code=605 value=1
+  I/OneTapUserService: Gesture: SINGLE_CLICK / DOUBLE_CLICK / LONG_CLICK
+  ```
+- **Interpretation:** Auto-detect berfungsi di CAMON 40 Pro 5G. Reader menerima event dari
+  device yang benar tanpa hardcode. Membuka 7 device sekaligus aman (satu FD per device).
+- **Confidence:** Tinggi (terverifikasi di device).
+- **Catatan:** Verifikasi model lain masih perlu (lihat `docs/device-compatibility.md`, OI-8).
+- **Next:** Perbaikan race multi-tap (lihat Log 9).
+
+---
+
+## Log 9 — Perbaikan race gestur duplikat
+
+- **Objective:** Menghilangkan `SINGLE_CLICK` ganda saat tap datang berdekatan.
+- **Observed output (sebelum):** `Gesture: SINGLE_CLICK` muncul 2× dalam ~0.4 detik.
+- **Interpretation:** Resolver multi-tap lama sudah melewati `sleep` dan tetap mengirim gestur
+  sebelum resolver baru membatalkannya.
+- **Fix:** Ditambahkan nomor generasi (`tapGeneration`); hanya resolver terbaru yang boleh emit.
+- **Confidence:** Sedang (perbaikan logis; verifikasi akhir menunggu tes lapangan).
+- **Next:** Verifikasi bahwa satu tap → tepat satu `SINGLE_CLICK`.
+
+---
+
+## Log 10 — UI Material 3 (perombakan antarmuka)
+
+- **Objective:** UI yang lebih ramah pengguna, layout rapi, output jelas & tidak saling menimpa.
+- **Experiment:** Ganti UI programatik dengan layout XML Material 3:
+  `activity_main.xml` (3 kartu: Status Shizuku, Akses Hardware, Log Gestur),
+  `item_gesture_log.xml` + `GestureLogAdapter` (RecyclerView). Tema pindah dari
+  `Theme.Material.Light.NoActionBar` ke `Theme.OneTapBridge` (Material3), dan `MainActivity`
+  menjadi `AppCompatActivity`.
+- **Observed output:**
+  - Awalnya **crash**: `InflateException: CoordinatorLayout ... Failed to resolve attribute`
+    karena layout memakai atribut Material3 tapi manifest memakai tema Android polos.
+  - Setelah tema diperbaiki: UI tampil benar (toolbar, 3 kartu terpisah, teks tidak menimpa).
+- **Interpretation:** Komponen Material3 (`MaterialCardView`, `?attr/colorPrimary`) **wajib**
+  pakai tema Material3 + `AppCompatActivity`. Ini akar penyebab crash UI.
+- **Confidence:** Tinggi (terverifikasi via screenshot UI).
+- **Next:** Verifikasi log gestur muncul di daftar & tombol Hapus berfungsi.
+
+---
+
+## Pertanyaan Riset yang Masih Terbuka
 1. Kenapa TECNO mengekspos tombol One-Tap sebagai scan code `605` yang tidak ter-map di keylayout?
 2. Apakah event ini sengaja dikecualikan dari dispatch KeyEvent Android normal?
 3. Apakah TECNO punya system service proprietary untuk tombol ini?

@@ -118,3 +118,46 @@ Belum dapat dikonfigurasi.
 kode aplikasi. Kode AIDL/`UserServiceArgs`/manifest/`ServiceConnection` sudah benar.
 
 **Resolusi:** Downgrade Shizuku ke 13.5.4 → `onServiceConnected` jalan. Lihat research-log Log 4–5.
+
+---
+
+## 📱 OI-8 — Kompatibilitas antar model TECNO CAMON
+
+**Status:** 🟡 Terbuka (butuh verifikasi per-device)
+
+**Deskripsi:** Proyek diuji pada TECNO CAMON 40 Pro 5G. Model lain (CAMON 40, 40 Pro,
+40 Premier, 50, 50 Pro, 50 Ultra) **belum diverifikasi**. Ada dua hal yang harus sama:
+
+1. **Chipset MediaTek** → workaround Shizuku 13.5.4 berlaku (kemungkinan besar semua CAMON MediaTek).
+2. **Tombol One-Tap terhubung ke Linux input** dengan scan code tertentu. Nomor device
+   (`event0` vs `eventN`) dan scan code **mungkin berbeda** antar model.
+
+**Yang sudah diatasi di kode (generalisasi):**
+- Device **tidak lagi hardcoded** ke `event0` — sekarang auto-detect semua `/dev/input/event*`.
+- Scan code sistem (volume/power/nav) difilter; scan code tak dikenal di-*auto-learn*.
+- Daftar `TARGET_CODES` (saat ini `{605}`) bisa ditambah untuk model lain.
+
+**Rencana / Next:**
+- [ ] Verifikasi tiap model dengan perintah ADB: `getevent -pl` dan `getevent -lt`.
+- [ ] Bila ada model dengan scan code berbeda, tambahkan kodenya ke `TARGET_CODES`
+      atau andalkan auto-learn.
+- [ ] Dokumentasikan hasil per model (lihat `docs/device-compatibility.md` bila dibuat).
+
+**Terverifikasi berfungsi:**
+- ✅ TECNO CAMON 40 Pro 5G (CM7, MT6878): `/dev/input/event0` `gpio-keys`, code `605`.
+
+**Belum diverifikasi:** CAMON 40, 40 Pro, 40 Premier, 50, 50 Pro, 50 Ultra.
+
+---
+
+## 🟡 OI-9 — Gestur duplikat saat tap berdekatan (race resolver)
+
+**Status:** ✅ Selesai (perbaikan diterapkan, menunggu verifikasi akhir)
+
+**Deskripsi:** Pada versi awal multi-tap, `SINGLE_CLICK` sempat muncul 2× saat tap datang
+sangat berdekatan. Penyebab: thread resolver lama sudah melewati `sleep` dan tetap mengirim
+gestur sebelum resolver baru membatalkannya.
+
+**Resolusi:** Ditambahkan nomor generasi (`tapGeneration`); hanya resolver terbaru yang boleh
+mengirim gestur. Lihat `InputUserService.scheduleTapResolution()`.
+

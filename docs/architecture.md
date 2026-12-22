@@ -83,7 +83,12 @@ hanya **mendeteksi** gestur, lalu **mengirim** hasilnya ke aplikasi utama untuk 
   - >3 tap → MULTI_CLICK_<n>
 
 ### 3.4 UI Layer (aplikasi utama)
-- `MainActivity` menampilkan status + Toast per gestur.
+- `MainActivity` (berbasis `AppCompatActivity`, tema Material 3 `Theme.OneTapBridge`).
+- Layout `activity_main.xml`: toolbar + 3 kartu Material (`Status Shizuku`, `Akses Hardware`,
+  `Log Gestur`).
+- `GestureLogAdapter` + `item_gesture_log.xml`: daftar log gestur (RecyclerView) — tiap gestur
+  pada barisnya sendiri (tidak saling menimpa).
+- Hasil gestur ditampilkan sebagai **Toast** sekaligus entri di **daftar Log Gestur**.
 
 ---
 
