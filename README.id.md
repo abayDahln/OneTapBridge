@@ -53,7 +53,7 @@ Tombol itulah yang proyek ini buat dapat diprogram dari aplikasi pihak ketiga.
 
 APK siap pakai dilampirkan di halaman
 [Releases](https://github.com/abayDahln/OneTapBridge/releases). Setiap release berisi:
-- `app-release.apk` — aplikasi yang bisa dipasang.
+- `onetapbridge-release.apk` — aplikasi yang bisa dipasang.
 - `SHA256SUMS.txt` — checksum untuk verifikasi.
 
 Atau build sendiri dari sumber (lihat di bawah).

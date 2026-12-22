@@ -51,7 +51,7 @@ That button is what this project makes programmable from a third-party app.
 
 Prebuilt APKs are attached to the [Releases](https://github.com/abayDahln/OneTapBridge/releases)
 page. Each release includes:
-- `app-release.apk` — the installable app.
+- `onetapbridge-release.apk` — the installable app.
 - `SHA256SUMS.txt` — checksums for verification.
 
 Or build from source (see below).

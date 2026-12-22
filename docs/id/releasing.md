@@ -39,75 +39,43 @@ Berjalan pada setiap push/PR ke `main`:
 
 ## Release (`.github/workflows/release.yml`)
 
-Berjalan saat kamu push **tag** (mis. `v1.0.0`) atau menjalankannya manual:
+Berjalan saat kamu push **tag** (mis. `v1.0.4`) atau menjalankannya manual:
 1. Checkout repo, set up JDK 17 + Gradle.
-2. Men-decode keystore release dari GitHub Secrets (bila dikonfigurasi).
-3. Menjalankan `./gradlew :app:assembleRelease`.
-4. Menyalin APK ke `dist/`, membuat `SHA256SUMS.txt`.
-5. Mempublikasikan GitHub **Release** dengan `app-release.apk` + `SHA256SUMS.txt`.
+2. Menjalankan `./gradlew :app:assembleDebug`.
+3. Menyalin `app-debug.apk` ke `dist/onetapbridge-release.apk`, membuat `SHA256SUMS.txt`.
+4. Mempublikasikan GitHub **Release** dengan `onetapbridge-release.apk` + `SHA256SUMS.txt`.
+
+> **Catatan:** Distribusi sengaja memakai variant **debug** (sederhana, signing debug standar).
+> Tidak perlu mengatur keystore release.
 
 ### Memicu release
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.4
+git push origin v1.0.4
 ```
 
-Workflow akan membuat release dan melampirkan APK.
+Workflow akan membuat release dan melampirkan `onetapbridge-release.apk`.
 
 ---
 
-## Signing release (keystore)
+## Tentang Google Play Protect
 
-Workflow release menandatangani APK dengan keystore yang kamu sediakan lewat **GitHub Secrets**.
-Bila secret tidak ada, build memakai debug signing config (fallback).
+Setiap APK yang **tidak dipasang dari Google Play** bisa memicu peringatan Play Protect saat
+sideload — ini wajar dan **tidak bisa dihilangkan dari sisi APK** (berapa pun cara signing-nya).
+Cara memasang:
 
-### 1. Buat keystore (sekali saja)
+1. Saat muncul "Unsafe app blocked" → ketuk **More details** → **Install anyway**, atau
+2. Matikan sementara **Play Store → Play Protect → ⚙ → Scan apps with Play Protect**, install,
+   lalu nyalakan kembali.
 
-```bash
-keytool -genkeypair -v \
-  -keystore release.keystore \
-  -alias onetap \
-  -keyalg RSA -keysize 2048 -validity 10000
-```
-
-Simpan file ini dengan aman dan **jangan pernah commit** (`.gitignore` sudah mengecualikan
-`*.keystore`/`*.jks`).
-
-### 2. Tambahkan secret di GitHub
-
-Repo → **Settings → Secrets and variables → Actions → New repository secret**:
-
-| Secret | Nilai |
-|--------|-------|
-| `RELEASE_KEYSTORE_BASE64` | hasil `base64 -w0 release.keystore` |
-| `RELEASE_KEYSTORE_PASSWORD` | password keystore |
-| `RELEASE_KEY_ALIAS` | `onetap` (alias yang kamu buat) |
-| `RELEASE_KEY_PASSWORD` | password key |
-
-Di Windows PowerShell, encode base64 dengan:
-```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("release.keystore"))
-```
-
-### 3. Verifikasi build ter-sign secara lokal
-
-```bash
-# PowerShell
-$env:RELEASE_KEYSTORE_PATH="release.keystore"
-$env:RELEASE_KEYSTORE_PASSWORD="..."
-$env:RELEASE_KEY_ALIAS="onetap"
-$env:RELEASE_KEY_PASSWORD="..."
-./gradlew :app:assembleRelease
-```
-
-APK yang dihasilkan di-sign dengan release key-mu.
+Menerbitkan ke Play Store adalah satu-satunya cara menghilangkan peringatan sepenuhnya.
 
 ---
 
 ## Menguji APK sebelum/sesudah release
 
-1. Install: `adb install -r app-release.apk`
+1. Install: `adb install -r onetapbridge-release.apk`
 2. Persyaratan di device: Shizuku **13.5.4** berjalan, izin Shizuku diberikan.
 3. Buka OneTap Bridge → **Otorisasi Shizuku** → **Tes Akses Tombol**.
 4. Tekan tombol One-Tap fisik: single / double / triple / long → Toast + entri log gestur.

@@ -41,66 +41,35 @@ Runs on every push/PR to `main`:
 
 Runs when you push a **tag** (e.g. `v1.0.0`) or trigger it manually:
 1. Checks out the repo, sets up JDK 17 + Gradle.
-2. Decodes the release keystore from GitHub Secrets (if configured).
-3. Runs `./gradlew :app:assembleRelease`.
-4. Copies the APK into `dist/`, generates `SHA256SUMS.txt`.
-5. Publishes a GitHub **Release** with `app-release.apk` + `SHA256SUMS.txt` attached.
+2. Runs `./gradlew :app:assembleDebug`.
+3. Copies `app-debug.apk` to `dist/onetapbridge-release.apk`, generates `SHA256SUMS.txt`.
+4. Publishes a GitHub **Release** with `onetapbridge-release.apk` + `SHA256SUMS.txt` attached.
+
+> **Note:** Distribution uses the **debug** variant on purpose (simple, standard debug
+> signing). There is no release-keystore setup required.
 
 ### Triggering a release
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.4
+git push origin v1.0.4
 ```
 
-The workflow creates the release and attaches the APK.
+The workflow creates the release and attaches `onetapbridge-release.apk`.
 
 ---
 
-## Release signing (keystore)
+## About Google Play Protect
 
-The release workflow signs the APK with a keystore you provide via **GitHub Secrets**. If the
-secrets are absent, the build falls back to the debug signing config.
+Every APK that is **not installed from Google Play** can trigger a Play Protect warning when
+sideloaded — this is expected and **cannot be removed from the APK side** (regardless of how it
+is signed). To install:
 
-### 1. Create a keystore (once)
+1. When you see "Unsafe app blocked" → tap **More details** → **Install anyway**, or
+2. Temporarily disable **Play Store → Play Protect → ⚙ → Scan apps with Play Protect**, install,
+   then re-enable it.
 
-```bash
-keytool -genkeypair -v \
-  -keystore release.keystore \
-  -alias onetap \
-  -keyalg RSA -keysize 2048 -validity 10000
-```
-
-Keep this file safe and **never commit it** (`.gitignore` already excludes `*.keystore`/`*.jks`).
-
-### 2. Add the secrets in GitHub
-
-Repo → **Settings → Secrets and variables → Actions → New repository secret**:
-
-| Secret | Value |
-|--------|-------|
-| `RELEASE_KEYSTORE_BASE64` | `base64 -w0 release.keystore` output |
-| `RELEASE_KEYSTORE_PASSWORD` | the keystore password |
-| `RELEASE_KEY_ALIAS` | `onetap` (the alias you created) |
-| `RELEASE_KEY_PASSWORD` | the key password |
-
-On Windows PowerShell, base64-encode with:
-```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("release.keystore"))
-```
-
-### 3. Verify a signed build locally
-
-```bash
-# PowerShell
-$env:RELEASE_KEYSTORE_PATH="release.keystore"
-$env:RELEASE_KEYSTORE_PASSWORD="..."
-$env:RELEASE_KEY_ALIAS="onetap"
-$env:RELEASE_KEY_PASSWORD="..."
-./gradlew :app:assembleRelease
-```
-
-The resulting APK is signed with your release key.
+Publishing to the Play Store is the only way to remove the warning entirely.
 
 ---
 
