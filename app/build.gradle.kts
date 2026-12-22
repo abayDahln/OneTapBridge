@@ -44,10 +44,11 @@ android {
             } else {
                 signingConfigs.getByName("debug")
             }
-            optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
-            }
+            // NOTE: AGP's aggressive cross-package `optimization { packageScope = ... }`
+            // was removed: it caused a runtime IllegalAccessError in the release build
+            // (R8 rewrote kotlin.collections internals used by androidx.fragment).
+            // The default R8 configuration is used instead.
+            isMinifyEnabled = false
         }
     }
     compileOptions {
