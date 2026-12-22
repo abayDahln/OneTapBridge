@@ -121,8 +121,9 @@ the reader (and the UserService) stop too.
 
 **Already handled in code (generalization):**
 - The device is **no longer hardcoded** to `event0` — it now auto-detects all `/dev/input/event*`.
-- System scan codes (volume/power/nav) are filtered; unknown scan codes are *auto-learned*.
-- The `TARGET_CODES` list (currently `{605}`) can be extended for other models.
+- The button is identified by its **known scan code** in `TARGET_CODES` (currently `{605}`).
+- ⚠️ Blind "auto-learn" was **removed** after it misread the touchscreen (`BTN_TOUCH=330`) as the
+  button — see OI-10. For a new model, add its scan code to `TARGET_CODES`.
 
 **Plan / Next:**
 - [ ] Verify each model with ADB: `getevent -pl` and `getevent -lt`.
@@ -157,3 +158,34 @@ See `InputUserService.scheduleTapResolution()`.
 app code bug. The AIDL/`UserServiceArgs`/manifest/`ServiceConnection` were already correct.
 
 **Resolution:** Downgrade Shizuku to 13.5.4 → `onServiceConnected` fires. See research-log Log 4–5.
+
+---
+
+## ✅ OI-10 — Auto-learn misread the touchscreen as the One-Tap button
+
+**Status:** ✅ Done
+
+**Description:** The generalized reader used a blind "auto-learn": any unknown `EV_KEY` code was
+treated as the One-Tap button. This made `code 330` (`BTN_TOUCH`, the touchscreen on `event3`)
+fire gestures on every screen touch.
+
+**Evidence:** `docs/research-log.md` Log 11.
+
+**Resolution:** Auto-learn removed. `isOneTapCode()` accepts only codes explicitly listed in
+`TARGET_CODES` (`{605}`). To support another model, add its scan code there.
+
+---
+
+## ✅ OI-11 — Release build crashed at launch (R8 over-optimization)
+
+**Status:** ✅ Done
+
+**Description:** The release APK crashed with
+`IllegalAccessError: Class kotlin.collections.b extended by class m6 is inaccessible ... androidx.fragment.app`.
+Cause: `buildTypes.release.optimization { packageScope = androidx/kotlin/kotlinx }` (AGP aggressive
+cross-package R8 optimization) rewrote Kotlin collection internals used by `androidx.fragment`.
+
+**Evidence:** `docs/research-log.md` Log 12.
+
+**Resolution:** The `optimization {}` block was removed; the release variant uses the default R8
+configuration. Fixed release published as **v1.0.1**; the broken **v1.0.0** was deleted.

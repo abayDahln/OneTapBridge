@@ -125,8 +125,9 @@ Belum dapat dikonfigurasi.
 
 **Yang sudah diatasi di kode (generalisasi):**
 - Device **tidak lagi hardcoded** ke `event0` — sekarang auto-detect semua `/dev/input/event*`.
-- Scan code sistem (volume/power/nav) difilter; scan code tak dikenal di-*auto-learn*.
-- Daftar `TARGET_CODES` (saat ini `{605}`) bisa ditambah untuk model lain.
+- Tombol dikenali lewat **scan code dikenal** di `TARGET_CODES` (saat ini `{605}`).
+- ⚠️ Auto-learn membabi buta **dihapus** setelah ia salah menangkap touchscreen (`BTN_TOUCH=330`)
+  sebagai tombol — lihat OI-10. Untuk model baru, tambahkan scan code-nya ke `TARGET_CODES`.
 
 **Rencana / Next:**
 - [ ] Verifikasi tiap model dengan perintah ADB: `getevent -pl` dan `getevent -lt`.
@@ -162,3 +163,34 @@ mengirim gestur. Lihat `InputUserService.scheduleTapResolution()`.
 kode aplikasi. Kode AIDL/`UserServiceArgs`/manifest/`ServiceConnection` sudah benar.
 
 **Resolusi:** Downgrade Shizuku ke 13.5.4 → `onServiceConnected` jalan. Lihat research-log Log 4–5.
+
+---
+
+## ✅ OI-10 — Auto-learn salah menangkap touchscreen sebagai tombol One-Tap
+
+**Status:** ✅ Selesai
+
+**Deskripsi:** Reader hasil generalisasi memakai "auto-learn" membabi buta: setiap `EV_KEY` yang
+tak dikenal dianggap tombol One-Tap. Akibatnya `code 330` (`BTN_TOUCH`, touchscreen di `event3`)
+memicu gestur pada setiap sentuhan layar.
+
+**Bukti:** `docs/id/research-log.md` Log 11.
+
+**Resolusi:** Auto-learn dihapus. `isOneTapCode()` hanya menerima code yang eksplisit di
+`TARGET_CODES` (`{605}`). Untuk mendukung model lain, tambahkan scan code-nya di sana.
+
+---
+
+## ✅ OI-11 — Build release crash saat diluncurkan (over-optimization R8)
+
+**Status:** ✅ Selesai
+
+**Deskripsi:** APK release crash dengan
+`IllegalAccessError: Class kotlin.collections.b extended by class m6 is inaccessible ... androidx.fragment.app`.
+Penyebab: `buildTypes.release.optimization { packageScope = androidx/kotlin/kotlinx }` (optimasi
+lintas-paket agresif R8 dari AGP) menulis ulang internal koleksi Kotlin yang dipakai `androidx.fragment`.
+
+**Bukti:** `docs/id/research-log.md` Log 12.
+
+**Resolusi:** Blok `optimization {}` dihapus; variant release memakai konfigurasi R8 default.
+Release yang sudah diperbaiki diterbitkan sebagai **v1.0.1**; **v1.0.0** yang rusak dihapus.

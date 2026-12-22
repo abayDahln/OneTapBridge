@@ -4,6 +4,11 @@
 
 <img src="assets/logo/onetap-logo.png" alt="OneTap Bridge logo" width="140" height="140" />
 
+# OneTap Bridge
+
+[![CI](https://github.com/abayDahln/OneTapBridge/actions/workflows/ci.yml/badge.svg)](https://github.com/abayDahln/OneTapBridge/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/abayDahln/OneTapBridge)](https://github.com/abayDahln/OneTapBridge/releases/latest)
+
 </div>
 
 Membuat tombol fisik **One-Tap** (oranye) pada **TECNO CAMON 40 Pro 5G** dapat diprogram oleh

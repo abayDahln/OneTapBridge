@@ -272,8 +272,60 @@ from inside that process without root."*
 
 ---
 
-## Pertanyaan Riset yang Masih Terbuka
+## Log 11 — Bug auto-learn: sentuhan layar disalahartikan sebagai tombol (ditemukan via logcat)
 
+- **Objective:** Memverifikasi auto-detect yang digeneralisasi di device nyata dalam jendela panjang.
+- **Experiment:** Merekam logcat beberapa lama (`gesture_watch.log`), lalu menekan/menahan tombol.
+- **Observed output:**
+  ```text
+  I/OneTapUserService: isOneTapCode: auto-learned One-Tap code=330 (0x14a)
+  I/OneTapUserService: readLoop[/dev/input/event3]: EV_KEY code=330 value=1
+  I/OneTapUserService: Gesture: SINGLE_CLICK
+  ...
+  I/OneTapUserService: readLoop[/dev/input/event0]: EV_KEY code=605 value=1   (18×)
+  ```
+- **Interpretation:** Auto-learn membabi buta salah: `code 330` adalah **`BTN_TOUCH`** (jari di
+  touchscreen, `event3` = `mtk-tpd`). Code itu ikut di-auto-learn dan dianggap tombol One-Tap,
+  sehingga setiap sentuhan layar memicu gestur. Tombol asli (`code 605`, `event0`) memang bekerja
+  (18 kemunculan), tapi auto-learn mengotori hasil.
+- **Fix:** Auto-learn dihapus total. `isOneTapCode()` sekarang hanya menerima code yang eksplisit
+  ada di `TARGET_CODES`. Untuk model lain, tambahkan scan code-nya di sana (dipandu
+  `docs/id/device-compatibility.md`).
+- **Confidence:** Tinggi (terbukti dari log yang terekam).
+- **Next:** Verifikasi ulang di device bahwa hanya `event0`/`605` yang memicu gestur.
+
+---
+
+## Log 12 — Crash build release (R8) dan CI/CD GitHub Actions
+
+- **Objective:** Menghasilkan APK release yang bisa dipasang lewat GitHub Actions dan Release.
+- **Experiment:**
+  - Menambahkan `.github/workflows/ci.yml` (build APK debug + artifact) dan
+    `.github/workflows/release.yml` (build APK release ter-sign saat tag, publish GitHub Release).
+  - Signing release berbasis env di `app/build.gradle.kts` (fallback ke debug signing).
+  - Mempublikasikan `v1.0.0`, mengunduh dan memasang APK di device.
+- **Observed output:**
+  - Unduhan + checksum terverifikasi (SHA256 cocok). Install OK.
+  - Tapi APK release **crash saat diluncurkan**:
+    ```text
+    FATAL EXCEPTION: main
+    java.lang.IllegalAccessError: Class kotlin.collections.b extended by class m6
+      is inaccessible ... androidx.fragment.app...
+      at com.example.onetapbridge.MainActivity.onCreate(MainActivity.kt:93)
+    ```
+- **Interpretation:** Blok `buildTypes.release.optimization { packageScope = androidx/kotlin/kotlinx }`
+  (optimasi lintas-paket agresif R8 dari AGP) menulis ulang internal koleksi Kotlin yang dipakai
+  `androidx.fragment`, sehingga aplikasi rusak — **hanya di release**, bukan di debug. Over-optimization R8 klasik.
+- **Fix:** Blok `optimization {}` dihapus; variant release kini memakai konfigurasi R8 default
+  (`isMinifyEnabled = false`). Terverifikasi: APK release berjalan tanpa crash.
+- **CI:** Action diperbarui ke versi terkini (checkout v5, setup-java v6, upload-artifact v7,
+  setup-gradle v6) — CI hijau.
+- **Confidence:** Tinggi (crash direproduksi + fix diverifikasi di device).
+- **Next:** Tag ulang sebagai `v1.0.1`; hapus `v1.0.0` yang rusak.
+
+---
+
+## Pertanyaan Riset yang Masih Terbuka
 1. Kenapa TECNO mengekspos tombol One-Tap sebagai scan code `605` yang tidak ter-map di keylayout?
 2. Apakah event ini sengaja dikecualikan dari dispatch KeyEvent Android normal?
 3. Apakah TECNO punya system service proprietary untuk tombol ini?

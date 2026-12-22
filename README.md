@@ -4,6 +4,9 @@
 
 # OneTap Bridge
 
+[![CI](https://github.com/abayDahln/OneTapBridge/actions/workflows/ci.yml/badge.svg)](https://github.com/abayDahln/OneTapBridge/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/abayDahln/OneTapBridge)](https://github.com/abayDahln/OneTapBridge/releases/latest)
+
 Make the physical orange **One-Tap button** on the **TECNO CAMON 40 Pro 5G** programmable by
 third-party apps — **without root**, without firmware modification, and without touching system
 partitions.

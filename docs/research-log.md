@@ -271,8 +271,60 @@ Last updated: 2026-12-22
 
 ---
 
-## Open Research Questions
+## Log 11 — Auto-learn bug: touchscreen misread as the button (found via logcat)
 
+- **Objective:** Verify the generalized auto-detect on the real device over a long window.
+- **Experiment:** Recorded logcat for a while (`gesture_watch.log`), then pressed/held the button.
+- **Observed output:**
+  ```text
+  I/OneTapUserService: isOneTapCode: auto-learned One-Tap code=330 (0x14a)
+  I/OneTapUserService: readLoop[/dev/input/event3]: EV_KEY code=330 value=1
+  I/OneTapUserService: Gesture: SINGLE_CLICK
+  ...
+  I/OneTapUserService: readLoop[/dev/input/event0]: EV_KEY code=605 value=1   (18×)
+  ```
+- **Interpretation:** The blind auto-learn was wrong: `code 330` is **`BTN_TOUCH`** (finger on the
+  touchscreen, `event3` = `mtk-tpd`). It was auto-learned and treated as the One-Tap button, so
+  every screen touch fired a gesture. The real button (`code 605`, `event0`) did work (18 hits),
+  but the auto-learn polluted the results.
+- **Fix:** Removed auto-learn entirely. `isOneTapCode()` now accepts **only** codes explicitly in
+  `TARGET_CODES`. For a different model, add its scan code there (guided by
+  `docs/device-compatibility.md`).
+- **Confidence:** High (proven from a captured log).
+- **Next:** Re-verify on device that only `event0`/`605` triggers gestures.
+
+---
+
+## Log 12 — Release build crash (R8) and GitHub Actions CI/CD
+
+- **Objective:** Produce an installable release APK via GitHub Actions and Release.
+- **Experiment:**
+  - Added `.github/workflows/ci.yml` (build debug APK + artifact) and
+    `.github/workflows/release.yml` (build signed release APK on tag, publish GitHub Release).
+  - Env-driven release signing in `app/build.gradle.kts` (falls back to debug signing).
+  - Published `v1.0.0`, downloaded and installed the APK on the device.
+- **Observed output:**
+  - Download + checksum verified (SHA256 matched). Install OK.
+  - But the release APK **crashed at launch**:
+    ```text
+    FATAL EXCEPTION: main
+    java.lang.IllegalAccessError: Class kotlin.collections.b extended by class m6
+      is inaccessible ... androidx.fragment.app...
+      at com.example.onetapbridge.MainActivity.onCreate(MainActivity.kt:93)
+    ```
+- **Interpretation:** The `buildTypes.release.optimization { packageScope = androidx/kotlin/kotlinx }`
+  block (AGP aggressive cross-package R8 optimization) rewrote Kotlin collection internals used by
+  `androidx.fragment`, breaking the app — **only in release**, not in debug. Classic R8 over-optimization.
+- **Fix:** Removed the `optimization {}` block; the release variant now uses the default R8 config
+  (`isMinifyEnabled = false`). Verified: the release APK launches without crashing.
+- **CI:** Updated actions to current versions (checkout v5, setup-java v6, upload-artifact v7,
+  setup-gradle v6) — CI passes green.
+- **Confidence:** High (reproduced crash + verified fix on device).
+- **Next:** Re-tag as `v1.0.1`; delete the broken `v1.0.0`.
+
+---
+
+## Open Research Questions
 1. Why does TECNO expose the One-Tap button as scan code `605`, which has no keylayout mapping?
 2. Is the event intentionally excluded from normal Android KeyEvent dispatch?
 3. Does TECNO have a proprietary system service handling this button?
