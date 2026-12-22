@@ -68,8 +68,9 @@ def draw_icon(size, round_icon=False):
         od.arc(box, start=start, end=end, fill=(255, 255, 255, alpha), width=stroke)
         img.alpha_composite(overlay)
 
-    # Orange One-Tap button (vertical pill), centered.
-    bw, bh = 0.24 * inner, 0.60 * inner
+    # Orange One-Tap button (tall, narrow vertical pill), centered.
+    # Real button proportions: width:height ≈ 1:2.7 (narrow and tall).
+    bw, bh = 0.20 * inner, 0.62 * inner
     bx0, by0 = px(cx) - bw / 2, px(cy) - bh / 2
     # gradient orange pill via mask
     pill = Image.new("RGBA", (S, S), (0, 0, 0, 0))

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  OneTap Bridge adaptive-icon foreground: an orange One-Tap button (vertical pill)
-  with bridge signal waves on both sides.
+  OneTap Bridge adaptive-icon foreground: a narrow, tall orange One-Tap button
+  (vertical pill, ratio ~1:2.7) with bridge signal waves on both sides.
   Kept within the adaptive-icon safe zone (inner ~66dp of 108dp, centered at 54,54).
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -13,34 +13,34 @@
 
     <!-- Bridge signal waves (left) -->
     <path
-        android:pathData="M42,44 a14,14 0 0 0 0,20"
+        android:pathData="M45,45 a13,13 0 0 0 0,18"
         android:strokeColor="#E6FFFFFF"
-        android:strokeWidth="3.2"
+        android:strokeWidth="2.6"
         android:strokeLineCap="round"
         android:fillColor="#00000000" />
     <path
-        android:pathData="M37,39.5 a20,20 0 0 0 0,29"
+        android:pathData="M40,40 a20,20 0 0 0 0,28"
         android:strokeColor="#99FFFFFF"
-        android:strokeWidth="3.2"
+        android:strokeWidth="2.6"
         android:strokeLineCap="round"
         android:fillColor="#00000000" />
 
     <!-- Bridge signal waves (right) -->
     <path
-        android:pathData="M66,44 a14,14 0 0 1 0,20"
+        android:pathData="M63,45 a13,13 0 0 1 0,18"
         android:strokeColor="#E6FFFFFF"
-        android:strokeWidth="3.2"
+        android:strokeWidth="2.6"
         android:strokeLineCap="round"
         android:fillColor="#00000000" />
     <path
-        android:pathData="M71,39.5 a20,20 0 0 1 0,29"
+        android:pathData="M68,40 a20,20 0 0 1 0,28"
         android:strokeColor="#99FFFFFF"
-        android:strokeWidth="3.2"
+        android:strokeWidth="2.6"
         android:strokeLineCap="round"
         android:fillColor="#00000000" />
 
-    <!-- Orange One-Tap button (vertical pill) -->
-    <path android:pathData="M48,38 h12 a6,6 0 0 1 6,6 v20 a6,6 0 0 1 -6,6 h-12 a6,6 0 0 1 -6,-6 v-20 a6,6 0 0 1 6,-6 z">
+    <!-- Orange One-Tap button (narrow, tall vertical pill): x 48..60, y 38..70 -->
+    <path android:pathData="M54,38 a6,6 0 0 1 6,6 v20 a6,6 0 0 1 -6,6 a6,6 0 0 1 -6,-6 v-20 a6,6 0 0 1 6,-6 z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:startX="54"
@@ -56,6 +56,6 @@
 
     <!-- Highlight on the button -->
     <path
-        android:pathData="M49.5,41.5 h3 a1.5,1.5 0 0 1 1.5,1.5 v8 a1.5,1.5 0 0 1 -1.5,1.5 h-3 a1.5,1.5 0 0 1 -1.5,-1.5 v-8 a1.5,1.5 0 0 1 1.5,-1.5 z"
+        android:pathData="M50,41 h2 a1.4,1.4 0 0 1 1.4,1.4 v7 a1.4,1.4 0 0 1 -1.4,1.4 h-2 a1.4,1.4 0 0 1 -1.4,-1.4 v-7 a1.4,1.4 0 0 1 1.4,-1.4 z"
         android:fillColor="#8CFFFFFF" />
 </vector>
