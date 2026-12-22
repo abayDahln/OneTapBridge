@@ -1,97 +1,98 @@
 # OneTap Bridge — Device Compatibility
 
-Panduan memverifikasi apakah sebuah perangkat TECNO (atau MediaTek lain) kompatibel dengan
-OneTap Bridge. Gunakan checklist ini per model.
+A guide to verifying whether a TECNO (or other MediaTek) device is compatible with OneTap Bridge.
+Use this checklist per model.
 
-Terakhir diperbarui: 2026-12-22
-
----
-
-## Mengapa perlu diverifikasi per device
-
-Ada dua syarat, dan keduanya harus terpenuhi:
-
-1. **Chipset MediaTek** → memicu bug Shizuku UserService (butuh Shizuku 13.5.4). Bila
-   chipset-nya Qualcomm/Unisoc, perilakunya bisa berbeda (mungkin justru tidak butuh downgrade).
-2. **Tombol One-Tap terhubung ke Linux input device** (`gpio-keys` atau sejenis) dengan
-   scan code tertentu. Nomor node (`event0`/`eventN`) dan scan code **bisa berbeda per model**.
-
-Kode OneTap Bridge sudah dibuat fleksibel:
-- Auto-detect **semua** `/dev/input/event*` (tidak hardcoded ke `event0`).
-- Filter scan code sistem (volume/power/nav) dan auto-learn scan code tombol yang tak dikenal.
+Last updated: 2026-12-22
 
 ---
 
-## Checklist verifikasi
+## Why verify per device
 
-### 0. Persiapan
-- [ ] HP terhubung via ADB: `adb devices` menampilkan device.
-- [ ] Shizuku terinstal & berjalan (versi **13.5.4** untuk MediaTek).
-- [ ] OneTap Bridge terpasang: `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
+There are two conditions, and both must be met:
 
-### 1. Identifikasi chipset & OS
+1. **MediaTek chipset** → triggers the Shizuku UserService bug (needs Shizuku 13.5.4). If the
+   chipset is Qualcomm/Unisoc, behavior may differ (it might not need the downgrade at all).
+2. **The One-Tap button is connected to a Linux input device** (`gpio-keys` or similar) with a
+   particular scan code. The node number (`event0`/`eventN`) and the scan code **may differ per
+   model**.
+
+OneTap Bridge is already flexible:
+- It auto-detects **all** `/dev/input/event*` (not hardcoded to `event0`).
+- It filters system scan codes (volume/power/nav) and auto-learns unknown button scan codes.
+
+---
+
+## Verification checklist
+
+### 0. Preparation
+- [ ] Device connected via ADB: `adb devices` lists the device.
+- [ ] Shizuku installed & running (version **13.5.4** for MediaTek).
+- [ ] OneTap Bridge installed: `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
+
+### 1. Identify chipset & OS
 ```bash
-adb shell getprop ro.board.platform        # mis. mt6878 = MediaTek
-adb shell getprop ro.product.model         # mis. TECNO_CM7
-adb shell getprop ro.build.version.sdk     # mis. 36
+adb shell getprop ro.board.platform        # e.g. mt6878 = MediaTek
+adb shell getprop ro.product.model         # e.g. TECNO_CM7
+adb shell getprop ro.build.version.sdk     # e.g. 36
 ```
-- [ ] Catat chipset. Bila **mt6xxx / mtk / MediaTek** → gunakan Shizuku 13.5.4.
+- [ ] Record the chipset. If **mt6xxx / mtk / MediaTek** → use Shizuku 13.5.4.
 
-### 2. Temukan device tombol One-Tap & scan code-nya
+### 2. Find the One-Tap device & its scan code
 ```bash
 adb shell getevent -pl
 ```
-- [ ] Cari device `gpio-keys` (atau nama serupa) dan **catat nomor `event`-nya**.
-- [ ] Catat daftar `KEY (0001)` — perhatikan kode yang "aneh" (bukan KEY_VOLUME/POWER/dll).
+- [ ] Look for a `gpio-keys` device (or similarly named) and **record its `event` number**.
+- [ ] Record the `KEY (0001)` list — watch for the "odd" code (not KEY_VOLUME/POWER/etc.).
 
-Contoh yang sudah terverifikasi (CAMON 40 Pro 5G):
+Already verified example (CAMON 40 Pro 5G):
 ```text
 add device 6: /dev/input/event0
   name:     "gpio-keys"
     KEY (0001): 025d
 ```
 
-### 3. Konfirmasi scan code dengan menekan tombol
+### 3. Confirm the scan code by pressing the button
 ```bash
-adb shell getevent -lt /dev/input/event0      # ganti nomor event sesuai hasil langkah 2
+adb shell getevent -lt /dev/input/event0      # replace the event number with step 2's result
 ```
-- [ ] Tekan tombol One-Tap → catat baris `EV_KEY <kode> DOWN/UP`.
-- [ ] Bandingkan `<kode>` dengan `TARGET_CODES` di `InputUserService.kt`.
+- [ ] Press the One-Tap button → note the `EV_KEY <code> DOWN/UP` lines.
+- [ ] Compare `<code>` with `TARGET_CODES` in `InputUserService.kt`.
 
-### 4. Jalankan aplikasi
-- [ ] Buka OneTap Bridge → **Authorize Shizuku**.
-- [ ] Tekan **Test Hardware Input Access** → pastikan "UserService connected".
-- [ ] Tekan tombol: single, double, triple, long → cek Toast muncul.
-- [ ] Bila perlu, pantau log:
+### 4. Run the app
+- [ ] Open OneTap Bridge → **Authorize Shizuku**.
+- [ ] Tap **Test Button Access** → confirm "UserService connected".
+- [ ] Press the button: single, double, triple, long → check that a Toast appears (and a log entry).
+- [ ] If needed, watch the log:
   ```bash
   adb logcat | grep -E "OneTapUserService|OneTapBridge"
   ```
-  Cari baris: `readLoop[...]: EV_KEY code=<kode>` dan `Gesture: <GESTURE>`.
+  Look for: `readLoop[...]: EV_KEY code=<code>` and `Gesture: <GESTURE>`.
 
 ---
 
-## Tabel hasil per model
+## Per-model results table
 
 | Model | Chipset | Android | Device node | Scan code | Status |
 |-------|---------|---------|-------------|-----------|--------|
-| CAMON 40 Pro 5G (CM7) | MT6878 | 16 (36) | `/dev/input/event0` (`gpio-keys`) | 605 (`0x025d`) | ✅ Terverifikasi |
-| CAMON 40 | ? | ? | ? | ? | ⬜ Belum diuji |
-| CAMON 40 Pro | ? | ? | ? | ? | ⬜ Belum diuji |
-| CAMON 40 Premier | ? | ? | ? | ? | ⬜ Belum diuji |
-| CAMON 50 | ? | ? | ? | ? | ⬜ Belum diuji |
-| CAMON 50 Pro | ? | ? | ? | ? | ⬜ Belum diuji |
-| CAMON 50 Ultra | ? | ? | ? | ? | ⬜ Belum diuji |
+| CAMON 40 Pro 5G (CM7) | MT6878 | 16 (36) | `/dev/input/event0` (`gpio-keys`) | 605 (`0x025d`) | ✅ Verified |
+| CAMON 40 | ? | ? | ? | ? | ⬜ Not tested |
+| CAMON 40 Pro | ? | ? | ? | ? | ⬜ Not tested |
+| CAMON 40 Premier | ? | ? | ? | ? | ⬜ Not tested |
+| CAMON 50 | ? | ? | ? | ? | ⬜ Not tested |
+| CAMON 50 Pro | ? | ? | ? | ? | ⬜ Not tested |
+| CAMON 50 Ultra | ? | ? | ? | ? | ⬜ Not tested |
 
-Isi tabel di atas setelah menjalankan checklist pada tiap model.
+Fill in the table after running the checklist on each model.
 
 ---
 
-## Bila tombol terdeteksi tetapi gestur salah/tidak muncul
+## If the button is detected but gestures are wrong/missing
 
-1. **Scan code berbeda** → tambahkan kodenya ke `TARGET_CODES` di `InputUserService.kt`
-   (atau biarkan auto-learn mengenalinya — cek log `auto-learned One-Tap code=...`).
-2. **Tombol di device non-gpio-keys** → pastikan node `event`-nya ada di daftar auto-detect
-   (semua `/dev/input/event*` sudah dipindai otomatis).
-3. **Chipset non-MediaTek** → coba Shizuku versi terbaru; bug di OI-1 khusus MediaTek.
+1. **Different scan code** → add it to `TARGET_CODES` in `InputUserService.kt`
+   (or let auto-learn recognize it — check the log for `auto-learned One-Tap code=...`).
+2. **Button on a non-gpio-keys device** → make sure its `event` node is in the auto-detect list
+   (all `/dev/input/event*` are already scanned automatically).
+3. **Non-MediaTek chipset** → try the latest Shizuku; the bug in OI-1 is MediaTek-specific.
 
-Lihat [`open-issues.md`](open-issues.md) → OI-8 untuk status kompatibilitas.
+See [`open-issues.md`](open-issues.md) → OI-8 for the compatibility status.

@@ -1,163 +1,159 @@
 # OneTap Bridge — Open Issues
 
-Daftar masalah yang belum terselesaikan. Setiap item mencakup: deskripsi, dampak,
-status, dan rencana/next step.
+A list of unresolved issues. Each item includes: description, impact, status, and plan/next step.
 
-Terakhir diperbarui: 2026-12-22
+Last updated: 2026-12-22
 
-Legenda status: 🔴 Terbuka (blocking) · 🟡 Terbuka (non-blocking) · 🟢 Workaround aktif · ✅ Selesai
+Status legend: 🔴 Open (blocking) · 🟡 Open (non-blocking) · 🟢 Workaround active · ✅ Done
 
 ---
 
-## 🔴 OI-1 — Shizuku 13.6.0 rusak pada perangkat MediaTek
+## 🔴 OI-1 — Shizuku 13.6.0 is broken on MediaTek devices
 
-**Status:** 🟢 Workaround aktif (downgrade ke 13.5.4) — akar masalah belum diperbaiki upstream
+**Status:** 🟢 Workaround active (downgrade to 13.5.4) — root cause not fixed upstream
 
-**Deskripsi:**
-Pada Shizuku **13.6.0**, UserService gagal start di device MediaTek (termasuk TECNO CAMON 40 Pro
-5G ini). Proses helper dijalankan lewat `app_process`, lalu NPE di
-`LoadedApk.makeApplicationInner()` karena OEM (Transsion) memanggil
-`Application.getProcessName().equals(...)` sedangkan `getProcessName()` bernilai `null`
-(proses helper tidak pernah memanggil `ActivityThread.bindApplication()`).
-Akibatnya `System.exit(1)` sebelum constructor UserService dijalankan →
-`onServiceConnected()` tidak pernah dipanggil.
+**Description:**
+On Shizuku **13.6.0**, the UserService fails to start on MediaTek devices (including this TECNO
+CAMON 40 Pro 5G). The helper process is started via `app_process`, then NPEs in
+`LoadedApk.makeApplicationInner()` because the OEM (Transsion) calls
+`Application.getProcessName().equals(...)` while `getProcessName()` is `null`
+(the helper process never calls `ActivityThread.bindApplication()`).
+As a result `System.exit(1)` runs before the UserService constructor →
+`onServiceConnected()` is never called.
 
-**Dampak:** Total — tanpa workaround, fitur tombol tidak berfungsi sama sekali.
+**Impact:** Total — without the workaround, the button feature does not work at all.
 
-**Bukti:** `docs/research-log.md` Log 4. Issue upstream:
+**Evidence:** `docs/research-log.md` Log 4. Upstream issue:
 [RikkaApps/Shizuku#1198](https://github.com/RikkaApps/Shizuku/issues/1198).
 
-**Workaround (terverifikasi, aktif):** Downgrade Shizuku app ke **13.5.4**.
+**Workaround (verified, active):** Downgrade the Shizuku app to **13.5.4**.
 
-**Rencana / Next:**
-- [ ] Jangan update Shizuku selama device ini dipakai.
-- [ ] Pantau issue #1198 untuk rilis upstream yang memperbaiki.
-- [ ] (Opsional) Laporkan data perangkat TECNO CAM7/MT6878 ke issue tersebut.
-- [ ] (Jangka panjang) Deteksi versi Shizuku di app dan tampilkan peringatan bila ≥13.6.0.
+**Plan / Next:**
+- [ ] Do not update Shizuku while using this device.
+- [ ] Watch issue #1198 for an upstream fix release.
+- [ ] (Optional) Report TECNO CAM7/MT6878 device data to that issue.
+- [ ] (Long term) Detect the Shizuku version in the app and warn when ≥ 13.6.0.
 
-**Catatan:** Aplikasi pada dasarnya bisa **mendeteksi** kegagalan ini lewat
-`Shizuku.peekUserService()` + timeout bind, lalu menampilkan pesan yang jelas
-(belum diimplementasikan — lihat OI-5).
+**Note:** The app can in principle **detect** this failure via `Shizuku.peekUserService()` +
+a bind timeout, then show a clear message (not implemented — see OI-5).
 
 ---
 
-## 🔴 OI-2 — Ketidakcocokan brief: device adalah Android 16 / MediaTek
+## 🔴 OI-2 — Brief mismatch: the device is Android 16 / MediaTek
 
-**Status:** 🟡 Terbuka (dokumentasi)
+**Status:** 🟡 Open (documentation)
 
-**Deskripsi:** Brief menyatakan Android 15 (secara implisit non-MediaTek). Kenyataan:
+**Description:** The brief states Android 15 (implicitly non-MediaTek). Reality:
 Android **16 / SDK 36**, SoC **MediaTek MT6878**.
 
-**Dampak:** Asumsi brief soal "Android 15 / TECNO-specific" menyesatkan arah investigasi awal;
-faktor penentu adalah **MediaTek**.
+**Impact:** The brief's assumption of "Android 15 / TECNO-specific" misled the early investigation;
+the deciding factor is **MediaTek**.
 
-**Rencana:** Perbarui `PROJECT_BRIEF.md` (atau catat di sini) agar konsisten. Belum dilakukan.
-
----
-
-## 🟡 OI-3 — Reader tidak berjalan saat aplikasi di background
-
-**Status:** 🟡 Terbuka
-
-**Deskripsi:** Saat ini `startListening()` dipanggil dari `onServiceConnected`, dan reader
-hidup selama proses aplikasi berjalan. Ketika aplikasi ditutup/di-background-kan lalu proses
-dimatikan, reader (dan UserService) ikut berhenti.
-
-**Dampak:** Tombol hanya berfungsi saat aplikasi terbuka.
-
-**Rencana / Next:**
-- [ ] Evaluasi foreground service untuk menjaga reader tetap hidup.
-- [ ] Pertimbangkan mode daemon pada `UserServiceArgs` (`.daemon(true)`).
-- [ ] Perhatikan batasan background execution Android 16.
+**Plan:** Update `PROJECT_BRIEF.md` (or keep this note) so it stays consistent. Not done yet.
 
 ---
 
-## 🟡 OI-4 — Action Layer belum diimplementasikan
+## 🟡 OI-3 — Reader does not run while the app is in the background
 
-**Status:** 🟡 Terbuka
+**Status:** 🟡 Open
 
-**Deskripsi:** Gestur hanya menampilkan Toast. Belum ada aksi nyata (buka app, nyalakan
-lampu, kirim intent, dsb).
+**Description:** Currently `startListening()` is called from `onServiceConnected`, and the reader
+lives while the app process runs. When the app is closed/backgrounded and the process is killed,
+the reader (and the UserService) stop too.
 
-**Rencana / Next:**
-- [ ] Definisikan aksi per gestur.
-- [ ] Implementasi launcher/custom intent/flashlight sesuai brief §10–11.
+**Impact:** The button only works while the app is open.
 
----
-
-## 🟡 OI-5 — Tidak ada deteksi kegagalan bind / UX hang
-
-**Status:** 🟡 Terbuka
-
-**Deskripsi:** Jika bind gagal (mis. Shizuku terlalu baru / bug MediaTek), UI hanya
-menampilkan "Binding UserService..." tanpa batas waktu.
-
-**Rencana / Next:**
-- [ ] Tambahkan timeout pada `bindUserService`.
-- [ ] Gunakan `Shizuku.peekUserService(args, conn)` untuk cek status service.
-- [ ] Tampilkan pesan diagnostik yang jelas ke user.
+**Plan / Next:**
+- [ ] Evaluate a foreground service to keep the reader alive.
+- [ ] Consider the daemon mode of `UserServiceArgs` (`.daemon(true)`).
+- [ ] Mind Android 16 background execution limits.
 
 ---
 
-## 🟡 OI-6 — Threshold gestur hardcoded
+## 🟡 OI-4 — Action Layer not implemented
 
-**Status:** 🟡 Terbuka
+**Status:** 🟡 Open
 
-**Deskripsi:** `LONG_PRESS_MS = 500` dan `MULTI_TAP_MS = 300` di konstanta `InputUserService`.
-Belum dapat dikonfigurasi.
+**Description:** Gestures only show a Toast + a log entry. There are no real actions yet
+(launch app, turn on the flashlight, send an intent, etc.).
 
-**Rencana:** Pindahkan ke pengaturan saat UI konfigurasi dibuat (brief §11).
-
----
-
-## ✅ OI-7 — `bindUserService()` tidak memicu `onServiceConnected()`
-
-**Status:** ✅ Selesai
-
-**Deskripsi:** Masalah pemblokir awal. Penyebab: OI-1 (bug Shizuku MediaTek), **bukan** bug
-kode aplikasi. Kode AIDL/`UserServiceArgs`/manifest/`ServiceConnection` sudah benar.
-
-**Resolusi:** Downgrade Shizuku ke 13.5.4 → `onServiceConnected` jalan. Lihat research-log Log 4–5.
+**Plan / Next:**
+- [ ] Define an action per gesture.
+- [ ] Implement launcher/custom intent/flashlight per brief §10–11.
 
 ---
 
-## 📱 OI-8 — Kompatibilitas antar model TECNO CAMON
+## 🟡 OI-5 — No bind-failure detection / hanging UX
 
-**Status:** 🟡 Terbuka (butuh verifikasi per-device)
+**Status:** 🟡 Open
 
-**Deskripsi:** Proyek diuji pada TECNO CAMON 40 Pro 5G. Model lain (CAMON 40, 40 Pro,
-40 Premier, 50, 50 Pro, 50 Ultra) **belum diverifikasi**. Ada dua hal yang harus sama:
+**Description:** If a bind fails (e.g. Shizuku too new / MediaTek bug), the UI just shows
+"Connecting UserService…" indefinitely.
 
-1. **Chipset MediaTek** → workaround Shizuku 13.5.4 berlaku (kemungkinan besar semua CAMON MediaTek).
-2. **Tombol One-Tap terhubung ke Linux input** dengan scan code tertentu. Nomor device
-   (`event0` vs `eventN`) dan scan code **mungkin berbeda** antar model.
+**Plan / Next:**
+- [ ] Add a timeout to `bindUserService`.
+- [ ] Use `Shizuku.peekUserService(args, conn)` to check the service status.
+- [ ] Show a clear diagnostic message to the user.
 
-**Yang sudah diatasi di kode (generalisasi):**
-- Device **tidak lagi hardcoded** ke `event0` — sekarang auto-detect semua `/dev/input/event*`.
-- Scan code sistem (volume/power/nav) difilter; scan code tak dikenal di-*auto-learn*.
-- Daftar `TARGET_CODES` (saat ini `{605}`) bisa ditambah untuk model lain.
+---
 
-**Rencana / Next:**
-- [ ] Verifikasi tiap model dengan perintah ADB: `getevent -pl` dan `getevent -lt`.
-- [ ] Bila ada model dengan scan code berbeda, tambahkan kodenya ke `TARGET_CODES`
-      atau andalkan auto-learn.
-- [ ] Dokumentasikan hasil per model (lihat `docs/device-compatibility.md` bila dibuat).
+## 🟡 OI-6 — Gesture thresholds hardcoded
 
-**Terverifikasi berfungsi:**
+**Status:** 🟡 Open
+
+**Description:** `LONG_PRESS_MS = 500` and `MULTI_TAP_MS = 300` are constants in
+`InputUserService`. Not configurable yet.
+
+**Plan:** Move them to settings when the configuration UI is built (brief §11).
+
+---
+
+## 📱 OI-8 — Cross-model compatibility (TECNO CAMON)
+
+**Status:** 🟡 Open (needs per-device verification)
+
+**Description:** The project was tested on the TECNO CAMON 40 Pro 5G. Other models (CAMON 40,
+40 Pro, 40 Premier, 50, 50 Pro, 50 Ultra) are **not verified**. Two things must match:
+
+1. **MediaTek chipset** → the Shizuku 13.5.4 workaround applies (likely most MediaTek CAMONs).
+2. **The One-Tap button connected to the Linux input** with a specific scan code. The device node
+   (`event0` vs `eventN`) and the scan code **may differ** per model.
+
+**Already handled in code (generalization):**
+- The device is **no longer hardcoded** to `event0` — it now auto-detects all `/dev/input/event*`.
+- System scan codes (volume/power/nav) are filtered; unknown scan codes are *auto-learned*.
+- The `TARGET_CODES` list (currently `{605}`) can be extended for other models.
+
+**Plan / Next:**
+- [ ] Verify each model with ADB: `getevent -pl` and `getevent -lt`.
+- [ ] If a model uses a different scan code, add it to `TARGET_CODES` or rely on auto-learn.
+- [ ] Document per-model results (see `docs/device-compatibility.md`).
+
+**Verified working:**
 - ✅ TECNO CAMON 40 Pro 5G (CM7, MT6878): `/dev/input/event0` `gpio-keys`, code `605`.
 
-**Belum diverifikasi:** CAMON 40, 40 Pro, 40 Premier, 50, 50 Pro, 50 Ultra.
+**Not yet verified:** CAMON 40, 40 Pro, 40 Premier, 50, 50 Pro, 50 Ultra.
 
 ---
 
-## 🟡 OI-9 — Gestur duplikat saat tap berdekatan (race resolver)
+## 🟡 OI-9 — Duplicate gesture when taps arrive close together (resolver race)
 
-**Status:** ✅ Selesai (perbaikan diterapkan, menunggu verifikasi akhir)
+**Status:** ✅ Done (fix applied; final field verification pending)
 
-**Deskripsi:** Pada versi awal multi-tap, `SINGLE_CLICK` sempat muncul 2× saat tap datang
-sangat berdekatan. Penyebab: thread resolver lama sudah melewati `sleep` dan tetap mengirim
-gestur sebelum resolver baru membatalkannya.
+**Description:** In the early multi-tap version, `SINGLE_CLICK` appeared 2× when taps arrived very
+close together. Cause: the old resolver thread had already passed `sleep` and still emitted a
+gesture before the new resolver cancelled it.
 
-**Resolusi:** Ditambahkan nomor generasi (`tapGeneration`); hanya resolver terbaru yang boleh
-mengirim gestur. Lihat `InputUserService.scheduleTapResolution()`.
+**Resolution:** Added a generation counter (`tapGeneration`); only the newest resolver may emit.
+See `InputUserService.scheduleTapResolution()`.
 
+---
+
+## ✅ OI-7 — `bindUserService()` does not trigger `onServiceConnected()`
+
+**Status:** ✅ Done
+
+**Description:** The original blocking issue. Cause: OI-1 (the MediaTek Shizuku bug), **not** an
+app code bug. The AIDL/`UserServiceArgs`/manifest/`ServiceConnection` were already correct.
+
+**Resolution:** Downgrade Shizuku to 13.5.4 → `onServiceConnected` fires. See research-log Log 4–5.
